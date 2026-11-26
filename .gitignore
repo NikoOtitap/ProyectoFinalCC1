@@ -1,4 +1,3 @@
-
 **/nbproject/private/
 **/build/
 **/dist/
@@ -9,7 +8,6 @@
 
 *.class
 
-# Maven y Gradle
 **/target/
 **/.gradle/
 **/out/
