@@ -1,0 +1,19 @@
+
+**/nbproject/private/
+**/build/
+**/dist/
+**/nbbuild/
+**/nbdist/
+**/.nb-gradle/
+
+
+*.class
+
+# Maven y Gradle
+**/target/
+**/.gradle/
+**/out/
+
+
+.DS_Store
+Thumbs.db
