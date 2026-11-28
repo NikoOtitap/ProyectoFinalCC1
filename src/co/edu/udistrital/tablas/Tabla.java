@@ -2,11 +2,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package co.edu.udistrital.tablas;
-
-import co.edu.udistrital.indice.ArbolAVL;
+package motorbasededatospfcienciasi;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -53,13 +52,6 @@ public class Tabla {
         return campos;
     }
 
-    public void crearElemento(int clave) {
-
-        Elemento elementoNuevo = new Elemento(clave);
-
-        arbol.insertar(elementoNuevo);
-
-    }
 
     public void eliminarElemento(int clave) {
 
@@ -106,6 +98,21 @@ public class Tabla {
             e.setValor(entrada.getKey(), entrada.getValue());
         }
         arbol.insertar(e);
+    }
+    
+    public void update(String campo, Object valor, Object nuevoValor){
+        
+        List<Elemento> elementosUpdated = arbol.inorder();
+        
+        for(Elemento e: elementosUpdated){
+            
+            if(e.getValores().get(campo)== valor){
+                
+                e.setValor(campo, nuevoValor);
+            }
+            
+        }
+        
     }
 
 }
