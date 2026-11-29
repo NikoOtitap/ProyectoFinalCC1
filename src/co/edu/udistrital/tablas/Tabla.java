@@ -2,9 +2,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package motorbasededatospfcienciasi;
+package co.edu.udistrital.tablas;
 
+import co.edu.udistrital.indice.ArbolAVL;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -14,11 +16,11 @@ import java.util.Map;
  */
 public class Tabla {
 
-    private HashMap<String, String> campos;
+    private LinkedHashMap<String, String> campos;
     private ArbolAVL arbol;
     private String nombreTabla;
 
-    public Tabla(String nombreTabla, HashMap<String, String> campos) {
+    public Tabla(String nombreTabla, LinkedHashMap<String, String> campos) {
 
         this.arbol = new ArbolAVL();
         this.campos = campos;
@@ -47,7 +49,7 @@ public class Tabla {
         return nombreTabla;
     }
 
-    public HashMap<String, String> getCampos() {
+    public LinkedHashMap<String, String> getCampos() {
 
         return campos;
     }
