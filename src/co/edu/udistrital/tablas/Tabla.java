@@ -102,19 +102,19 @@ public class Tabla {
         arbol.insertar(e);
     }
     
-    public void update(String campo, Object valor, Object nuevoValor){
-        
-        List<Elemento> elementosUpdated = arbol.inorder();
-        
-        for(Elemento e: elementosUpdated){
-            
-            if(e.getValores().get(campo)== valor){
-                
-                e.setValor(campo, nuevoValor);
-            }
-            
+    public void update(List<Elemento> elementos, String campo, Object nuevoValor) {
+        String columnaClave = null;
+        for (var entrada : campos.entrySet()) {
+            columnaClave = entrada.getKey();
+            break;
         }
-        
+        if (campo.equals(columnaClave)) {
+            throw new IllegalArgumentException("No se puede modificar la clave primaria.");
+        }
+        validar(campo, nuevoValor);
+        for (Elemento elemento : elementos) {
+            elemento.setValor(campo, nuevoValor);
+        }
     }
 
 }

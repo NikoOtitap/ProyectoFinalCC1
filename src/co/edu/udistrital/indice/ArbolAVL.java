@@ -59,6 +59,41 @@ public class ArbolAVL implements ComponenteArbol {
         return lista;
     }
 
+    public List<Elemento> buscarRango(Integer limiteInferior,boolean incluirLimiteInferior,Integer limiteSuperior,boolean incluirLimiteSuperior){
+        List<Elemento> lista = new ArrayList<>();
+
+        if (limiteInferior != null && limiteSuperior != null
+                && limiteInferior > limiteSuperior) {
+            return lista;
+        }
+
+        buscarRango(raiz, limiteInferior, incluirLimiteInferior, limiteSuperior, incluirLimiteSuperior, lista);
+        return lista;
+    }
+
+    private void buscarRango(Nodo nodo,Integer limiteInferior,boolean incluirLimiteInferior,Integer limiteSuperior,boolean incluirLimiteSuperior,List<Elemento> lista) {
+        if (nodo == null) {
+            return;
+        }
+
+        int clave = nodo.getElemento().getClave();
+
+        if (limiteInferior == null || clave > limiteInferior) {
+            buscarRango(nodo.getIzquierdo(), limiteInferior, incluirLimiteInferior,limiteSuperior, incluirLimiteSuperior, lista);
+        }
+
+        boolean cumpleLimiteInferior = limiteInferior == null || clave > limiteInferior || (incluirLimiteInferior && clave == limiteInferior);
+        boolean cumpleLimiteSuperior = limiteSuperior == null || clave < limiteSuperior || (incluirLimiteSuperior && clave == limiteSuperior);
+
+        if (cumpleLimiteInferior && cumpleLimiteSuperior) {
+            lista.add(nodo.getElemento());
+        }
+
+        if (limiteSuperior == null || clave < limiteSuperior) {
+            buscarRango(nodo.getDerecho(), limiteInferior, incluirLimiteInferior, limiteSuperior, incluirLimiteSuperior, lista);
+        }
+    }
+
     public Nodo getRaiz() {
         return raiz;
     }

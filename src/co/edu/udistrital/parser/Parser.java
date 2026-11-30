@@ -69,6 +69,7 @@ public class Parser {
         esperar("(");
 
         LinkedHashMap<String, String> columnas = new LinkedHashMap<>();
+        boolean clavePrimariaDeclarada = false;
         do {
             String nombre = identificador();
             String tipo = siguiente().toUpperCase();
@@ -84,9 +85,14 @@ public class Parser {
                 }
                 i++;
                 esperar("KEY");
+                clavePrimariaDeclarada = true;
             }
             columnas.put(nombre, tipo);
         } while (coma());
+
+        if (!clavePrimariaDeclarada) {
+            throw new IllegalArgumentException("La primera columna debe declararse como PRIMARY KEY");
+        }
 
         esperar(")");
         return new CrearTabla(tabla, columnas);
