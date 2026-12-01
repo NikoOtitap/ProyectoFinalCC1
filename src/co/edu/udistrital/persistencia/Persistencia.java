@@ -91,7 +91,7 @@ public class Persistencia {
 
         Tabla tabla = new Tabla(nombre, campos);
         try {
-            tabla.cargar(elementos);           // valida y reconstruye el AVL
+            tabla.cargar(elementos);           
         } catch (IllegalArgumentException ex) {
             throw new IOException("Datos inconsistentes: " + ex.getMessage(), ex);
         }
