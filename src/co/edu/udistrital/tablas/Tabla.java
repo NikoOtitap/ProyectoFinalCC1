@@ -2,13 +2,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package co.edu.udistrital.tablas;
+package motorbasededatospfcienciasi;
 
-import co.edu.udistrital.indice.ArbolAVL;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  *
@@ -49,11 +51,10 @@ public class Tabla {
         return nombreTabla;
     }
 
-    public LinkedHashMap<String, String> getCampos() {
+    public HashMap<String, String> getCampos() {
 
         return campos;
     }
-
 
     public void eliminarElemento(int clave) {
 
@@ -94,27 +95,54 @@ public class Tabla {
         if (arbol.buscar(clave) != null) {
             throw new IllegalArgumentException("Clave duplicada: " + clave);
         }
+ 
+        if (!datos.keySet().equals(campos.keySet())) {
+            throw new IllegalArgumentException(
+                    "Se esperaban exactamente los campos: " + campos.keySet());
+        }
         Elemento e = new Elemento(clave);
         for (var entrada : datos.entrySet()) {
+            if (entrada.getValue() == null) {
+                throw new IllegalArgumentException("Valor nulo en " + entrada.getKey());
+            }
             validar(entrada.getKey(), entrada.getValue());
             e.setValor(entrada.getKey(), entrada.getValue());
         }
         arbol.insertar(e);
     }
-    
-    public void update(List<Elemento> elementos, String campo, Object nuevoValor) {
-        String columnaClave = null;
-        for (var entrada : campos.entrySet()) {
-            columnaClave = entrada.getKey();
-            break;
+
+    public List<Elemento> inorder() {
+
+        return arbol.inorder();
+    }
+
+    public void cargar(List<Elemento> existentes) {
+        Set<Integer> claves = new HashSet<>();
+
+        for (Elemento e : existentes) {
+            if (!claves.add(e.getClave()) || arbol.buscar(e.getClave()) != null) {
+                throw new IllegalArgumentException("Clave duplicada: " + e.getClave());
+            }
+            for (var entrada : e.getValores().entrySet()) {
+                validar(entrada.getKey(), entrada.getValue());
+            }
         }
-        if (campo.equals(columnaClave)) {
-            throw new IllegalArgumentException("No se puede modificar la clave primaria.");
+        for (Elemento e : existentes) {
+            arbol.insertar(e);
         }
+    }
+
+    public int update(String campo, Object valor, Object nuevoValor) {
         validar(campo, nuevoValor);
-        for (Elemento elemento : elementos) {
-            elemento.setValor(campo, nuevoValor);
+        int modificados = 0;
+
+        for (Elemento e : arbol.inorder()) {
+            if (Objects.equals(e.getValor(campo), valor)) {
+                e.setValor(campo, nuevoValor);
+                modificados++;
+            }
         }
+        return modificados;
     }
 
 }
