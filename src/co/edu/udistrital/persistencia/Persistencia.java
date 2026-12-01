@@ -23,7 +23,6 @@ public class Persistencia {
         Files.createDirectories(directorio);
     }
 
-    // ---------- guardar ----------
     public void guardar(Tabla tabla) throws IOException {
         String nombre = tabla.getNombreTabla();
 
@@ -45,7 +44,6 @@ public class Persistencia {
         escribirAtomico(archivo(nombre, ".data"), datos);
     }
 
-    // ---------- cargar ----------
     public Tabla cargar(String nombre) throws IOException {
         Path rutaEsquema = archivo(nombre, ".schema");
         if (!Files.exists(rutaEsquema)) {
