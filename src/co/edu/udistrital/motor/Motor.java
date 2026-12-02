@@ -2,53 +2,58 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package co.edu.udistrital.motor;
+package motor;
 
-import co.edu.udistrital.parser.Actualizar;
-import co.edu.udistrital.parser.Condicion;
-import co.edu.udistrital.parser.CrearTabla;
-import co.edu.udistrital.parser.Eliminar;
-import co.edu.udistrital.parser.EliminarTabla;
-import co.edu.udistrital.parser.Instruccion;
-import co.edu.udistrital.parser.Insertar;
-import co.edu.udistrital.parser.MostrarTablas;
-import co.edu.udistrital.parser.Parser;
-import co.edu.udistrital.parser.Salir;
-import co.edu.udistrital.parser.Seleccionar;
-import co.edu.udistrital.tablas.Elemento;
-import co.edu.udistrital.tablas.Tabla;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import parser.Actualizar;
+import parser.Condicion;
+import parser.CrearTabla;
+import parser.Eliminar;
+import parser.EliminarTabla;
+import parser.Insertar;
+import parser.Instruccion;
+import parser.MostrarTablas;
+import parser.Parser;
+import parser.Salir;
+import parser.Seleccionar;
+import persistencia.Persistencia;
+import tablas.Elemento;
+import tablas.Tabla;
 
 /**
  *
- * @author oliva
+ * @author USER
  */
 public class Motor {
 
     private final Parser parser;
     private final LinkedHashMap<String, Tabla> tablas;
+    private final Persistencia persistencia;                       
 
-    public Motor() {
+    public Motor(Persistencia persistencia) throws IOException {  
         this.parser = new Parser();
-        this.tablas = new LinkedHashMap<>();
+        this.persistencia = persistencia;
+        this.tablas = new LinkedHashMap<>(persistencia.cargarTodas()); 
     }
 
     public Resultado ejecutar(String comando) {
         if (comando == null) {
             return resultadoError("El comando no puede ser null.");
         }
-
         try {
             Instruccion instruccion = parser.analizar(comando);
             return procesar(instruccion);
         } catch (IllegalArgumentException e) {
             return resultadoError(e.getMessage());
+        } catch (IOException e) {                                   
+            return resultadoError("Error de almacenamiento: " + e.getMessage());
         }
     }
 
-    private Resultado procesar(Instruccion instruccion) {
+    private Resultado procesar(Instruccion instruccion) throws IOException {
         if (instruccion instanceof CrearTabla crearTabla) {
             return crearTabla(crearTabla);
         }
@@ -77,7 +82,7 @@ public class Motor {
         return resultadoError("Tipo de instrucción no reconocido por el motor.");
     }
 
-    private Resultado crearTabla(CrearTabla instruccion) {
+    private Resultado crearTabla(CrearTabla instruccion) throws IOException {
         String nombre = instruccion.tabla();
         LinkedHashMap<String, String> campos = instruccion.columnas();
 
@@ -94,24 +99,32 @@ public class Motor {
         }
 
         Tabla tabla = new Tabla(nombre, new LinkedHashMap<>(campos));
-        tablas.put(nombre, tabla);
+        try {
+            persistencia.guardar(tabla);
+        } catch (IOException e) {
+            persistencia.eliminar(nombre);       
+            throw e;
+        }
+        tablas.put(nombre, tabla);             
 
         return resultadoOperacion("Tabla creada correctamente: " + nombre);
     }
 
-    private Resultado eliminarTabla(EliminarTabla instruccion) {
+    private Resultado eliminarTabla(EliminarTabla instruccion) throws IOException {
         String nombre = instruccion.tabla();
 
-        if (tablas.remove(nombre) == null) {
+        if (!tablas.containsKey(nombre)) {
             throw new IllegalArgumentException("La tabla no existe: " + nombre);
         }
+        persistencia.eliminar(nombre);           // primero el disco
+        tablas.remove(nombre);                   // luego la memoria
 
         return resultadoOperacion("Tabla eliminada correctamente: " + nombre);
     }
 
-    private Resultado insertar(Insertar instruccion) {
+    private Resultado insertar(Insertar instruccion) throws IOException {
         Tabla tabla = obtenerTabla(instruccion.tabla());
-        LinkedHashMap<String, String> campos = tabla.getCampos();
+        LinkedHashMap<String, String> campos = (LinkedHashMap<String, String>) tabla.getCampos();
         List<String> columnas = obtenerNombresColumnas(campos);
         List<Object> valores = instruccion.valores();
 
@@ -132,13 +145,14 @@ public class Motor {
         }
 
         tabla.insertar(clave, datos);
+        guardar(tabla);
 
         return resultadoOperacion("Registro insertado correctamente en " + instruccion.tabla());
     }
 
     private Resultado seleccionar(Seleccionar instruccion) {
         Tabla tabla = obtenerTabla(instruccion.tabla());
-        LinkedHashMap<String, String> campos = tabla.getCampos();
+        LinkedHashMap<String, String> campos = (LinkedHashMap<String, String>) tabla.getCampos();
         List<String> columnas = instruccion.columnas().isEmpty() ? obtenerNombresColumnas(campos) : new ArrayList<>(instruccion.columnas());
 
         validarColumnasSeleccionadas(campos, columnas);
@@ -162,7 +176,7 @@ public class Motor {
         return resultadoConsulta("Consulta realizada correctamente. Registros encontrados: " + filas.size(),columnas,filas);
     }
 
-    private Resultado actualizar(Actualizar instruccion) {
+    private Resultado actualizar(Actualizar instruccion) throws IOException {
         Tabla tabla = obtenerTabla(instruccion.tabla());
 
         if (instruccion.condicion() == null) {
@@ -171,11 +185,13 @@ public class Motor {
 
         List<Elemento> elementos = buscarElementos(tabla, instruccion.condicion());
         tabla.update(elementos, instruccion.columna(), instruccion.nuevoValor());
+        
+        guardar(tabla);
 
         return resultadoOperacion("Registros actualizados: " + elementos.size());
     }
 
-    private Resultado eliminar(Eliminar instruccion) {
+    private Resultado eliminar(Eliminar instruccion) throws IOException {
         Tabla tabla = obtenerTabla(instruccion.tabla());
 
         if (instruccion.condicion() == null) {
@@ -186,6 +202,9 @@ public class Motor {
 
         for (Elemento elemento : elementos) {
             tabla.eliminarElemento(elemento.getClave());
+        }
+        if (!elementos.isEmpty()) {
+            guardar(tabla);                      
         }
 
         return resultadoOperacion("Registros eliminados: " + elementos.size());
@@ -209,7 +228,7 @@ public class Motor {
     private List<Elemento> buscarElementos(Tabla tabla, Condicion condicion) {
         validarCondicion(tabla, condicion);
 
-        String columnaClave = obtenerColumnaClave(tabla.getCampos());
+        String columnaClave = obtenerColumnaClave((LinkedHashMap<String, String>) tabla.getCampos());
         if (condicion.columna().equals(columnaClave)) {
             return buscarElementosPorClave(tabla, condicion);
         }
@@ -387,5 +406,16 @@ public class Motor {
     private Resultado resultadoError(String mensaje) {
         String detalle = mensaje == null ? "Se produjo un error al ejecutar el comando." : mensaje;
         return new Resultado(false, detalle, List.of(), List.of());
+    }
+
+    private void guardar(Tabla tabla) throws IOException {
+        try {
+            persistencia.guardar(tabla);
+        } catch (IOException e) {
+            // El disco no se actualizó: volver a la última versión guardada
+            String nombre = tabla.getNombreTabla();
+            tablas.put(nombre, persistencia.cargar(nombre));
+            throw e;
+        }
     }
 }
