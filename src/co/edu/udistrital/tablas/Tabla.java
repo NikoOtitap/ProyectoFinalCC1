@@ -9,6 +9,7 @@ import tablas.Elemento;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -97,10 +98,10 @@ public class Tabla {
         if (arbol.buscar(clave) != null) {
             throw new IllegalArgumentException("Clave duplicada: " + clave);
         }
- 
-        if (!datos.keySet().equals(campos.keySet())) {
+
+        if (!datos.keySet().equals(camposSinClave())) {
             throw new IllegalArgumentException(
-                    "Se esperaban exactamente los campos: " + campos.keySet());
+                    "Se esperaban exactamente los campos: " + camposSinClave());
         }
         Elemento e = new Elemento(clave);
         for (var entrada : datos.entrySet()) {
@@ -155,6 +156,12 @@ public class Tabla {
 
         }
 
+    }
+
+    private Set<String> camposSinClave() {
+        Set<String> sinClave = new LinkedHashSet<>(campos.keySet());
+        sinClave.remove(campos.keySet().iterator().next());  
+        return sinClave;
     }
 
 }
