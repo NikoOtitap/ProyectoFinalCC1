@@ -2,8 +2,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package motorbasededatospfcienciasi;
+package tablas;
 
+import indice.ArbolAVL;
+import tablas.Elemento;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -132,17 +134,27 @@ public class Tabla {
         }
     }
 
-    public int update(String campo, Object valor, Object nuevoValor) {
+    public void update(List<Elemento> elementos, String campo, Object nuevoValor) {
+
+        String columnaClave = null;
+
+        for (var entrada : campos.entrySet()) {
+
+            columnaClave = entrada.getKey();
+            break;
+        }
+
+        if (campo.equals(columnaClave)) {
+            throw new IllegalArgumentException("No se puede modificar la clave primaria");
+        }
         validar(campo, nuevoValor);
-        int modificados = 0;
 
         for (Elemento e : arbol.inorder()) {
-            if (Objects.equals(e.getValor(campo), valor)) {
-                e.setValor(campo, nuevoValor);
-                modificados++;
-            }
+
+            e.setValor(campo, nuevoValor);
+
         }
-        return modificados;
+
     }
 
 }
