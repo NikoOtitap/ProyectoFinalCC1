@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package vista;
+package co.edu.udistrital.vista;
 
 /**
  *
@@ -33,8 +33,8 @@ import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
 import java.awt.event.KeyEvent;
-import motor.Motor;
-import motor.Resultado;
+import co.edu.udistrital.motor.Motor;
+import co.edu.udistrital.motor.Resultado;
 
 public class VentanaPrincipal extends JFrame {
 

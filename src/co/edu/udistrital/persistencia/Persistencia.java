@@ -7,8 +7,10 @@
  *
  * @author USER
  */
-package motorbasededatospfcienciasi;
+package co.edu.udistrital.persistencia;
 
+import co.edu.udistrital.tablas.Elemento;
+import co.edu.udistrital.tablas.Tabla;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;

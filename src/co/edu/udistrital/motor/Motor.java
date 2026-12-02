@@ -2,26 +2,26 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package motor;
+package co.edu.udistrital.motor;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import parser.Actualizar;
-import parser.Condicion;
-import parser.CrearTabla;
-import parser.Eliminar;
-import parser.EliminarTabla;
-import parser.Insertar;
-import parser.Instruccion;
-import parser.MostrarTablas;
-import parser.Parser;
-import parser.Salir;
-import parser.Seleccionar;
-import persistencia.Persistencia;
-import tablas.Elemento;
-import tablas.Tabla;
+import co.edu.udistrital.parser.Actualizar;
+import co.edu.udistrital.parser.Condicion;
+import co.edu.udistrital.parser.CrearTabla;
+import co.edu.udistrital.parser.Eliminar;
+import co.edu.udistrital.parser.EliminarTabla;
+import co.edu.udistrital.parser.Insertar;
+import co.edu.udistrital.parser.Instruccion;
+import co.edu.udistrital.parser.MostrarTablas;
+import co.edu.udistrital.parser.Parser;
+import co.edu.udistrital.parser.Salir;
+import co.edu.udistrital.parser.Seleccionar;
+import co.edu.udistrital.persistencia.Persistencia;
+import co.edu.udistrital.tablas.Elemento;
+import co.edu.udistrital.tablas.Tabla;
 
 /**
  *

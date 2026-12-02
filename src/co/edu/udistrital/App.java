@@ -1,4 +1,4 @@
-package motor;
+package co.edu.udistrital;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -12,6 +12,7 @@ package motor;
  */
 
 
+import co.edu.udistrital.motor.Motor;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.logging.Level;
@@ -19,8 +20,8 @@ import java.util.logging.Logger;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import persistencia.Persistencia;
-import vista.VentanaPrincipal;
+import co.edu.udistrital.persistencia.Persistencia;
+import co.edu.udistrital.vista.VentanaPrincipal;
 
 public class App {
 

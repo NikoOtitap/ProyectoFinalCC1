@@ -2,17 +2,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package tablas;
+package co.edu.udistrital.tablas;
 
-import indice.ArbolAVL;
-import tablas.Elemento;
+import co.edu.udistrital.indice.ArbolAVL;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -54,7 +52,7 @@ public class Tabla {
         return nombreTabla;
     }
 
-    public HashMap<String, String> getCampos() {
+    public LinkedHashMap<String, String> getCampos() {
 
         return campos;
     }
