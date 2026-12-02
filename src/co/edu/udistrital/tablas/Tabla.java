@@ -138,7 +138,6 @@ public class Tabla {
         String columnaClave = null;
 
         for (var entrada : campos.entrySet()) {
-
             columnaClave = entrada.getKey();
             break;
         }
@@ -148,10 +147,8 @@ public class Tabla {
         }
         validar(campo, nuevoValor);
 
-        for (Elemento e : arbol.inorder()) {
-
+        for (Elemento e : elementos) {
             e.setValor(campo, nuevoValor);
-
         }
 
     }
